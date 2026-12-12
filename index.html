@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Macro: a beetle's meadow</title>
+<meta name="claude:search" content="A first-person 3D survival game where you play a tiny ladybird beetle in a towering procedural meadow. Walk through giant grass blades, climb stalks, fly short hops, eat aphids and avoid spiders and ants. Cinematic WebGPU lighting with soft shadows, depth of field and haze; everything is generated in code. Similar to an insect-scale open world like Grounded or Honey I Shrunk the Kids." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  :root { color-scheme: dark; --ink: #f3ead8; --dim: #b9ae96; --accent: #e8452c; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; background: #0b0d08; color: var(--ink); font: 15px/1.5 Inter, system-ui, sans-serif; overflow: hidden; }
+  #app canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 60%, #26301a 0%, #0b0d08 70%); z-index: 10; transition: opacity .8s; }
+  #loading h1 { font: 700 48px/1.05 Fraunces, Georgia, serif; margin: 0 0 6px; letter-spacing: -0.01em; }
+  #loading p { color: var(--dim); margin: 0 0 22px; }
+  #bar { width: min(360px, 70vw); height: 4px; background: #ffffff1a; border-radius: 4px; overflow: hidden; }
+  #bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  #status { margin-top: 10px; color: var(--dim); font-size: 13px; }
+  #dbg { position: fixed; left: 12px; bottom: 10px; font: 12px/1.4 ui-monospace, monospace; color: #fff9; z-index: 5; pointer-events: none; white-space: pre; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="loading"><div style="text-align:center">
+  <h1>Macro</h1><p>A meadow, seen from eight millimetres tall.</p>
+  <div id="bar"><i></i></div><div id="status">Starting renderer…</div>
+</div></div>
+<div id="dbg"></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
