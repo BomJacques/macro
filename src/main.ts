@@ -24,6 +24,7 @@ import { TouchControls } from './ui/touch';
 import { GroundFeatures } from './world/ground';
 import { Litter } from './world/litter';
 import { QUALITY } from './render/quality';
+import { cullFlora } from './world/flora';
 
 const $ = (id: string) => document.getElementById(id)!;
 const status = (t: string, f?: number) => { $('status').textContent = t; if (f !== undefined) ($('bar').firstElementChild as HTMLElement).style.width = (f * 100).toFixed(0) + '%'; };
@@ -48,7 +49,7 @@ async function boot() {
   status('Planting clover and dandelions…', 0.6); await tick();
   flora.plants();
   const grit = new Grit(scene);
-  const grass = new Grass(scene, { grassScale: QUALITY.grassScale, grassShadows: true });
+  const grass = new Grass(scene, QUALITY);
   status('Shaping terrain…', 0.65); await tick();
   const terrain = new Terrain(scene);
   terrain.prime(camera.position.x, camera.position.z);
@@ -159,6 +160,7 @@ async function boot() {
     hud.update(beetle, survival, !dev.enabled, touch.active);
     touch.update({ mode: beetle.mode, canGrab: /E {2}(climb|grab)/.test(beetle.hint), canEat: !!survival.reach, dead: survival.dead, muted: sound.muted });
     QUALITY.adapt(renderer, dt);
+    cullFlora(camera.position);
     sound.gnats(ambient.gnats.level);
     const dz = creatures.danger(beetle.pos);
     const hunting = dz.state === 'stalk' || dz.state === 'crouch' || dz.state === 'charge';

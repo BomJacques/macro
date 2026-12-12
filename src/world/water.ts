@@ -4,6 +4,7 @@
 // depth-based absorption/scatter (green-brown pond water), capillary ripples and wind cat's-paws,
 // sun glint, a bright meniscus at the shoreline, and drifting pollen on the surface film.
 import * as THREE from 'three/webgpu';
+import { QUALITY } from '../render/quality';
 import {
   Fn, float, vec2, vec3, vec4, uniform, mix, smoothstep, clamp, normalize, dot, max, pow, exp, abs, length,
   positionWorld, cameraPosition, screenUV, reflector, viewportSharedTexture, viewportDepthTexture,
@@ -35,7 +36,7 @@ export class Water {
     geo.rotateX(-Math.PI / 2);
     const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: true });
 
-    const refl = reflector({ resolutionScale: 0.45, bounces: false });
+    const refl = reflector({ resolutionScale: QUALITY.reflectionScale, bounces: false });
     this.reflection = refl;
     refl.target.rotateX(-Math.PI / 2);
 
@@ -139,6 +140,6 @@ export class Water {
   update() {
     // skip the reflection render when the pond is far away (it is then a few pixels of glint)
     const d = Math.hypot(this.camera.position.x - POND.x, this.camera.position.z - POND.z);
-    this.mesh.visible = d < 6000;
+    this.mesh.visible = d < QUALITY.reflectionDist;
   }
 }

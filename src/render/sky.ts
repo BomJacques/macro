@@ -107,8 +107,8 @@ export class SkySystem {
     // colour x intensity x cloud shadow, evaluated per fragment: passing clouds dim the direct light only
     this.sun.colorNode = ATMOS.lightColor.mul(cloudLight(positionWorld));
     this.csm = new CSMShadowNode(this.sun, {
-      cascades: 4, maxFar: 5000, lightMargin: 4000,   // margin covers 20-30 m tall trees
-      customSplitsCallback: (n: number, near: number, far: number, breaks: number[]) => { breaks.push(40 / far, 200 / far, 900 / far, 1); },
+      cascades: QUALITY.shadowSplits.length, maxFar: QUALITY.shadowSplits.at(-1), lightMargin: 4000,   // margin covers 20-30 m tall trees
+      customSplitsCallback: (n: number, near: number, far: number, breaks: number[]) => { for (const s of QUALITY.shadowSplits) breaks.push(s / far); },
     });
     this.csm.fade = true;
     (this.sun.shadow as any).shadowNode = this.csm;

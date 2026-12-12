@@ -3,6 +3,7 @@
 // Bodies are procedural meshes; every leg segment of a species is one instanced draw, posed each frame
 // with two-bone IK and an alternating-tripod (insects) or alternating-tetrapod (spiders) gait.
 import * as THREE from 'three/webgpu';
+import { QUALITY } from '../../render/quality';
 import { vec3, float, mix, smoothstep, abs, fract, positionLocal, step } from 'three/tsl';
 import { supportHeight, supportNormal, resolveBlockers, baseHeight, POND, ANTHILL, SPAWN } from '../world';
 import { n01, bumpFromHeight } from '../terrain';
@@ -312,7 +313,8 @@ export class Creatures {
     this.spSegs.begin(); this.antSegs.begin();
     for (const c of this.list) {
       const d = c.pos.distanceTo(camPos);
-      c.group.visible = d < 1000;
+      // a 1 cm ant is sub-pixel well before a 3 cm spider; each visible creature is ~10 draws (x shadow cascades)
+      c.group.visible = d < (c instanceof Ant ? 500 : 1000) * QUALITY.drawDist;
       if (d > 1400) continue;   // far creatures sleep (and their legs aren't drawn)
       c.update(dt, player, game, this.time);
     }

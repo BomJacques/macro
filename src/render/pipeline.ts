@@ -11,6 +11,7 @@ import { dof } from 'three/addons/tsl/display/DepthOfFieldNode.js';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { gaussianBlur } from 'three/addons/tsl/display/GaussianBlurNode.js';
 import { ATMOS } from './atmos';
+import { QUALITY } from './quality';
 
 /**
  * Post-processing chain (HDR until the output transform):
@@ -56,23 +57,27 @@ export class Pipeline {
   constructor(private renderer: THREE.WebGPURenderer, scene: THREE.Scene, camera: THREE.Camera) {
     this.rp = new THREE.RenderPipeline(renderer);
     this.rp.outputColorTransform = false;   // tone-mapped explicitly so the grade runs in display space
-    const sp = pass(scene, camera, { samples: 4 } as any);
-    sp.setMRT(mrt({ output, normal: normalView }));
+    const sp = pass(scene, camera, { samples: QUALITY.msaa } as any);
+    if (QUALITY.ao) sp.setMRT(mrt({ output, normal: normalView }));
     const color = sp.getTextureNode('output');
     const depth = sp.getTextureNode('depth');
-    const normal = sp.getTextureNode('normal');
+    const normal = QUALITY.ao ? sp.getTextureNode('normal') : null;
 
     // --- ambient occlusion ---
-    const aoPass = ao(depth, normal, camera);
-    aoPass.resolutionScale = 0.5;
-    aoPass.radius.value = 4;            // cm: contact shadows at insect scale
-    aoPass.scale.value = 1.6;
-    aoPass.distanceExponent.value = 1.2;
-    aoPass.thickness.value = 1.5;
-    aoPass.samples.value = 16;
-    const aoTex: any = denoise(aoPass.getTextureNode(), depth, normal, camera);
-    const aoV = mix(1.0, pow(aoTex.r, this.aoCurve), this.aoStrength);
-    const lit = vec4(color.rgb.mul(aoV), 1.0);
+    // (skipped on the low preset: GTAO + denoise are full-screen passes a tablet can't afford)
+    let lit: any = vec4(color.rgb, 1.0), aoPass: any = null;
+    if (QUALITY.ao) {
+      aoPass = ao(depth, normal, camera);
+      aoPass.resolutionScale = 0.5;
+      aoPass.radius.value = 4;            // cm: contact shadows at insect scale
+      aoPass.scale.value = 1.6;
+      aoPass.distanceExponent.value = 1.2;
+      aoPass.thickness.value = 1.5;
+      aoPass.samples.value = 16;
+      const aoTex: any = denoise(aoPass.getTextureNode(), depth, normal, camera);
+      const aoV = mix(1.0, pow(aoTex.r, this.aoCurve), this.aoStrength);
+      lit = vec4(color.rgb.mul(aoV), 1.0);
+    }
 
     // --- autofocus: harmonic mean of 9 depth taps around the view centre, eased over time ---
     // (inside the 1x1 quad pass cameraNear/cameraFar would be the quad's own camera: use the game camera's)
@@ -119,7 +124,7 @@ export class Pipeline {
     const nearSun = pow(smoothstep(0.7, 0.0, length(toSun)), 1.5);
     const maskTex = rtt(vec4(vec3(min(luminance(color.rgb), 4.0).mul(sky).mul(nearSun)), 1.0), null, null, { resolutionScale: 0.5 });
     const shaftFn = Fn(() => {
-      const N = 40;
+      const N = QUALITY.shaftSamples;
       const p = uv().toVar();
       const step = sunUV.sub(p).div(N).mul(0.85);
       const jitter = fract(sin(dot(screenCoordinate.xy, vec2(12.9898, 78.233))).mul(43758.5453));

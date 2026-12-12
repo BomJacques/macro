@@ -77,6 +77,14 @@ function tube(points, radii, radial = 8, seed = 0, baseY = -1e4, ridges = true) 
 /** Instanced meshes grouped by grid cell so frustum culling works per patch. */
 /** Mark meshes as ground clutter (hidden in the pond reflection, where they would never be visible). */
 const clutter = (arr) => { arr.forEach(m => (m.userData.clutter = true)); return arr; };
+/** Scattered plant groups (4 m cells), hidden beyond a draw distance: small plants that far are lost in the grass. */
+export const CULL: THREE.InstancedMesh[] = [];
+let cullTick = 0;
+export function cullFlora(cam: THREE.Vector3) {
+  if ((cullTick++ & 7) !== 0) return;
+  const R = 1500 * QUALITY.drawDist;
+  for (const m of CULL) { const s = m.boundingSphere!; m.visible = Math.hypot(s.center.x - cam.x, s.center.z - cam.z) - s.radius < R; }
+}
 function scatter(scene, geo, mat, items, cell = 400, cast = true) {
   const groups = new Map();
   for (const it of items) {
@@ -91,6 +99,7 @@ function scatter(scene, geo, mat, items, cell = 400, cast = true) {
     im.castShadow = cast; im.receiveShadow = true;
     im.computeBoundingSphere();
     scene.add(im); meshes.push(im);
+    CULL.push(im);
   }
   return meshes;
 }

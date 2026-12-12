@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { QUALITY } from '../render/quality';
 import {
   Fn, float, vec2, vec3, attribute, positionWorld, positionView, normalView, mix, smoothstep, clamp, normalize, cross, dot, abs, sign,
   fract, floor, length, step, mx_noise_float, mx_fractal_noise_float, mx_worley_noise_float, mx_worley_noise_vec2, uniform, pow, exp,
@@ -165,7 +166,7 @@ export class Terrain {
   scene: THREE.Scene; mat: THREE.MeshStandardNodeMaterial;
   chunks = new Map<string, { mesh: THREE.Mesh; lod: number }>();
   job: { key: string; lod: number; cx: number; cz: number; it: Generator<any, THREE.BufferGeometry> } | null = null;
-  radius = 11;
+  radius = QUALITY.terrainRadius;
   far: THREE.Mesh;
   constructor(scene: THREE.Scene) {
     this.scene = scene;

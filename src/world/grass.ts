@@ -176,10 +176,10 @@ function makeBand(band: Band) {
 
 export class Grass {
   bands: ReturnType<typeof makeBand>[];
-  constructor(scene: THREE.Scene, quality: { grassScale: number; grassShadows: boolean }) {
-    this.bands = BANDS.map(b => {
-      const S = Math.round(b.S * quality.grassScale / 2) * 2;
-      return makeBand({ ...b, S, sp: b.sp * (b.S / S), shadow: b.shadow && quality.grassShadows });
+  constructor(scene: THREE.Scene, quality: { grassShadows: boolean; grassBands?: Partial<Band>[] | null }) {
+    this.bands = BANDS.map((b, i) => {
+      const o = { ...b, ...(quality.grassBands?.[i] || {}) };
+      return makeBand({ ...o, shadow: o.shadow && quality.grassShadows });
     });
     for (const b of this.bands) scene.add(b.mesh);
   }
