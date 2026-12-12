@@ -16,7 +16,7 @@ function shotSaver(): Plugin {
         req.on('end', () => {
           const m = /^data:image\/(png|jpeg);base64,(.+)$/.exec(body);
           if (!m) { res.statusCode = 400; res.end('bad data'); return; }
-          const dir = resolve(__dirname, 'screenshots'); mkdirSync(dir, { recursive: true });
+          const dir = resolve(import.meta.dirname, 'screenshots'); mkdirSync(dir, { recursive: true });
           const file = resolve(dir, `${name}.${m[1] === 'png' ? 'png' : 'jpg'}`);
           writeFileSync(file, Buffer.from(m[2], 'base64'));
           res.end(file);

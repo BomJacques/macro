@@ -15,6 +15,11 @@ npm run dev
 
 Open the printed URL in a WebGPU-capable browser (recent Chrome, Edge or Safari); WebGL2 is used as a fallback.
 
+## Play online
+
+Every push to `main` builds the game and publishes it to GitHub Pages at
+https://bomjacques.github.io/macro/ (see `.github/workflows/pages.yml`).
+
 ## Controls
 
 | Keyboard / mouse | Touch (iPad) | Action |
