@@ -10,6 +10,7 @@ import {
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mulberry32 } from '../core/noise';
 import { N, baseHeight, addCollider, grassDensity, POND, OAK, SPAWN } from './world';
+import { QUALITY } from '../render/quality';
 import { bumpFromHeight, n01, fbm01 } from './terrain';
 import { ENV } from './grass';
 import { TRANSLUCENCY_DAY } from '../render/atmos';
@@ -465,8 +466,7 @@ function buildTree(r, x, z, scale, kind, o: any = {}) {
 
 export class Flora {
   constructor(private scene: THREE.Scene) {
-    this.trees();
-    this.backdrop();
+    if (QUALITY.trees) { this.trees(); this.backdrop(); }
     this.twigs();
   }
   /** Ground plants are placed after the heightfield exists (they avoid dense grass etc.). */

@@ -36,6 +36,7 @@ https://bomjacques.github.io/macro/ (see `.github/workflows/pages.yml`).
 | T, [ ] | — | pause time, step one hour |
 
 Add `?quality=low` or `?quality=high` to the URL to override the automatic quality preset.
+Trees are currently off for performance; add `?trees=1` to bring them back.
 
 ## Survival
 

@@ -3,7 +3,8 @@
 import type * as THREE from 'three/webgpu';
 
 const touchFirst = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
-const forced = new URLSearchParams(location.search).get('quality');
+const params = new URLSearchParams(location.search);
+const forced = params.get('quality');
 const low = forced ? forced === 'low' : touchFirst;
 
 export const QUALITY = {
@@ -14,6 +15,8 @@ export const QUALITY = {
   grassScale: low ? 0.7 : 1,
   shadowMap: low ? 1024 : 2048,
   adaptive: low,
+  /** Trees (hero trees + distant tree line) are off for now: their leaf cards dominated the frame on iPad. ?trees=1 brings them back. */
+  trees: params.get('trees') === '1',
   _t: 0, _frames: 0,
   /** Dynamic resolution: hold ~30 fps on tablets by trading pixel ratio in 0.05 steps. */
   adapt(renderer: THREE.WebGPURenderer, dt: number) {
